@@ -1,0 +1,260 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SHOROFU ARTWORK STUDIO</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #101010;
+  color: white;
+  font-family: Arial, sans-serif;
+  padding: 22px;
+}
+
+header {
+  padding: 20px 0;
+  border-bottom: 1px solid #333;
+}
+
+.logo {
+  color: #d5ad65;
+  letter-spacing: 3px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
+h1 {
+  font-size: 29px;
+  margin-top: 35px;
+}
+
+p {
+  color: #aaa;
+  line-height: 1.6;
+}
+
+.section {
+  margin-top: 35px;
+}
+
+.card {
+  background: #202020;
+  border: 1px solid #383838;
+  border-radius: 14px;
+  padding: 20px;
+  margin-top: 15px;
+}
+
+.artwork {
+  height: 150px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #343434, #987448, #151515);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  letter-spacing: 3px;
+}
+
+button {
+  background: #d5ad65;
+  color: #111;
+  border: none;
+  padding: 14px;
+  border-radius: 8px;
+  width: 100%;
+  font-weight: bold;
+  margin-top: 15px;
+}
+
+footer {
+  color: #777;
+  text-align: center;
+  margin-top: 50px;
+  font-size: 12px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">SHOROFU STUDIO</div>
+  <p>Creative Art • Unique Identity</p>
+</header>
+
+<main>
+  <h1>Welcome to Your Creative Space.</h1>
+
+  <p>
+    Create, organize and transform
+    artistic ideas into beautiful
+    wall artworks.
+  </p>
+
+  <div class="section">
+    <h2>My Artwork Studio</h2>
+
+    <div class="card">
+      <div class="artwork">YOUR ART</div>
+      <h3>Creative Collection</h3>
+      <p>Your next masterpiece starts here.</p>
+      <button onclick="alert('Artwork Studio is ready!')">
+        START CREATING
+      </button>
+    </div>
+  </div>
+
+  <div class="section">
+    <h2>Our Collections</h2>
+    <div class="card">01 — Dark Luxury</div>
+    <div class="card">02 — African Soul</div>
+    <div class="card">03 — Vintage Stories</div>
+    <div class="card">04 — Abstract Energy</div>
+  </div>
+</main>
+
+<footer>
+  SHOROFU ARTWORK STUDIO © 2026
+</footer>
+
+
+<style>
+.workspace {
+  margin-top: 35px;
+  padding: 20px;
+  background: #1c1c1c;
+  border: 1px solid #383838;
+  border-radius: 16px;
+}
+
+.workspace h2 {
+  color: #d5ad65;
+}
+
+.field {
+  margin-top: 22px;
+}
+
+.field label {
+  display: block;
+  margin-bottom: 10px;
+  font-weight: bold;
+}
+
+.field input, .field textarea, .field select {
+  width: 100%;
+  padding: 14px;
+  background: #292929;
+  color: white;
+  border: 1px solid #555;
+  border-radius: 9px;
+  font-size: 15px;
+}
+
+.field textarea {
+  min-height: 150px;
+  resize: vertical;
+}
+
+#imagePreview {
+  width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+  margin-top: 15px;
+  border-radius: 10px;
+  display: none;
+}
+
+#studioStatus {
+  color: #d5ad65;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-top: 15px;
+}
+</style>
+
+<section class="workspace">
+
+  <h2>ARTWORK GENERATION STUDIO</h2>
+
+  <p>Transform your inspiration into original artwork.</p>
+
+  <div class="field">
+    <label>01. REFERENCE IMAGE</label>
+    <input type="file" id="referenceImage" accept="image/*">
+    <img id="imagePreview" alt="Reference preview">
+  </div>
+
+  <div class="field">
+    <label>02. PROFESSIONAL PROMPT</label>
+    <textarea id="artPrompt"
+    placeholder="Paste your professional English artwork prompt here..."></textarea>
+  </div>
+
+  <div class="field">
+    <label>03. ARTWORK FORMAT</label>
+    <select id="artRatio">
+      <option value="2:3">Portrait 2:3</option>
+      <option value="3:4">Portrait 3:4</option>
+      <option value="4:5">Portrait 4:5</option>
+      <option value="1:1">Square 1:1</option>
+      <option value="3:2">Landscape 3:2</option>
+      <option value="16:9">Landscape 16:9</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label>04. CREATIVE DIRECTION</label>
+    <textarea id="creativeDirection"
+    placeholder="Describe additional changes you want..."></textarea>
+  </div>
+
+  <button onclick="prepareArtwork()">
+    PREPARE ARTWORK GENERATION
+  </button>
+
+  <div id="studioStatus">
+    Your creative workspace is ready.
+  </div>
+
+</section>
+
+<script>
+const imageInput = document.getElementById("referenceImage");
+
+imageInput.addEventListener("change", function() {
+  const file = this.files[0];
+
+  if (file) {
+    const preview = document.getElementById("imagePreview");
+    preview.src = URL.createObjectURL(file);
+    preview.style.display = "block";
+  }
+});
+
+function prepareArtwork() {
+  const image = imageInput.files[0];
+  const prompt = document.getElementById("artPrompt").value;
+  const status = document.getElementById("studioStatus");
+
+  if (!image || !prompt.trim()) {
+    status.textContent =
+      "Please upload a reference image and enter your prompt.";
+    return;
+  }
+
+  status.textContent =
+    "Your reference image and prompt are ready. " +
+    "AI generation connection will be added in the next development stage.";
+}
+</script>
+</html>
