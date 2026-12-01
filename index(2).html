@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101010">
+<title>SHOROFU ARTWORK STUDIO</title>
+<style>
+:root{--gold:#d5ad65;--black:#101010;--panel:#1d1d1d;--border:#383838;--muted:#999}
+*{box-sizing:border-box}
+body{margin:0;padding:18px;background:var(--black);color:#fff;font-family:Arial,sans-serif}
+header{padding:15px 0 22px;border-bottom:1px solid var(--border)}
+.logo{color:var(--gold);letter-spacing:3px;font-size:19px;font-weight:bold}
+.tagline{color:var(--muted);font-size:11px;letter-spacing:1px;margin-top:5px}
+.hero{padding:35px 0 20px}.hero h1{font-size:31px;margin:0;line-height:1.2}.hero h1 span{color:var(--gold)}
+p{color:var(--muted);line-height:1.6}
+.workspace{background:var(--panel);border:1px solid var(--border);border-radius:15px;padding:18px;margin-top:20px}
+h2{font-size:18px}.gold{color:var(--gold)}.field{margin-top:21px}
+label{display:block;font-size:12px;font-weight:bold;letter-spacing:1px;margin-bottom:10px;color:var(--gold)}
+input,textarea,select{width:100%;padding:14px;background:#292929;color:white;border:1px solid #505050;border-radius:9px;font-size:15px}
+textarea{min-height:115px;resize:vertical;line-height:1.5}
+button{width:100%;padding:15px;border:0;border-radius:9px;background:var(--gold);color:#111;font-size:13px;font-weight:bold;letter-spacing:1px;margin-top:14px;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}.secondary{background:#333;color:var(--gold);border:1px solid #555}
+.preview{display:none;width:100%;max-height:380px;object-fit:contain;margin-top:15px;border-radius:10px;background:#111}
+#resultImage{max-height:600px}.status{color:var(--gold);font-size:13px;line-height:1.6;margin-top:15px;overflow-wrap:anywhere}
+.small{color:#888;font-size:11px}.result-section{display:none}
+.collection{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.collection div{padding:17px 8px;background:#242424;border:1px solid #383838;border-radius:10px;font-size:12px;text-align:center}
+footer{text-align:center;color:#666;font-size:11px;margin:40px 0 20px}
+@media(min-width:700px){body{max-width:750px;margin:auto;padding:30px}}
+</style>
+</head>
+<body>
+<header><div class="logo">SHOROFU</div><div class="tagline">ARTWORK STUDIO · CREATIVE IDENTITY</div></header>
+<main>
+<section class="hero">
+<h1>Turn Ideas Into <span>Art.</span></h1>
+<p>Upload your inspiration. Let AI understand your vision. Create professional artwork with SHOROFU.</p>
+</section>
+
+<section class="workspace">
+<h2 class="gold">ARTWORK WORKSPACE</h2>
+<p>Transform your inspiration into original artwork.</p>
+
+<div class="field">
+<label for="referenceImage">01. UPLOAD REFERENCE IMAGE</label>
+<input type="file" id="referenceImage" accept="image/png,image/jpeg,image/webp">
+<img id="imagePreview" class="preview" alt="Reference image preview">
+<div id="imageInfo" class="small"></div>
+</div>
+
+<div class="field">
+<label for="creativeDirection">02. CREATIVE DIRECTION</label>
+<textarea id="creativeDirection" placeholder="Describe what you want to create. Example: Keep the person's identity and important facial features, but transform the photo into a premium dark luxury campaign."></textarea>
+</div>
+
+<button type="button" id="analyzeBtn">ANALYZE IMAGE WITH AI</button>
+
+<div class="field">
+<label for="analysisResult">03. AI IMAGE ANALYSIS</label>
+<textarea id="analysisResult" readonly placeholder="AI image analysis will appear here..."></textarea>
+</div>
+
+<div class="field">
+<label for="finalPrompt">04. PROFESSIONAL ARTWORK PROMPT</label>
+<textarea id="finalPrompt" placeholder="Your professional English prompt will appear here..."></textarea>
+</div>
+
+<button type="button" class="secondary" id="buildPromptBtn">BUILD PROFESSIONAL PROMPT</button>
+
+<div class="field">
+<label for="artRatio">05. ARTWORK FORMAT</label>
+<select id="artRatio">
+<option value="1:1">Square 1:1</option>
+<option value="2:3">Portrait 2:3</option>
+<option value="3:4">Portrait 3:4</option>
+<option value="4:5">Portrait 4:5</option>
+<option value="3:2">Landscape 3:2</option>
+<option value="16:9">Landscape 16:9</option>
+</select>
+</div>
+
+<button type="button" id="generateBtn">GENERATE ARTWORK</button>
+<div id="studioStatus" class="status" role="status" aria-live="polite">SHOROFU ARTWORK STUDIO IS READY.</div>
+</section>
+
+<section class="workspace result-section" id="resultSection">
+<h2 class="gold">YOUR NEW ARTWORK</h2>
+<p>Your generated artwork is ready.</p>
+<img id="resultImage" class="preview" alt="Generated artwork">
+<button type="button" id="downloadBtn">DOWNLOAD ARTWORK</button>
+<button type="button" class="secondary" id="newProjectBtn">CREATE ANOTHER ARTWORK</button>
+</section>
+
+<section class="workspace">
+<h2 class="gold">CREATIVE COLLECTIONS</h2>
+<div class="collection">
+<div>DARK LUXURY</div><div>AFRICAN SOUL</div><div>VINTAGE STORIES</div><div>ABSTRACT ENERGY</div>
+</div>
+</section>
+</main>
+<footer>SHOROFU ARTWORK STUDIO © 2026<br><br>CREATIVITY · QUALITY · IDENTITY</footer>
+
+<script>
+"use strict";
+const API = "https://shorofu-artwork-api.noelngowi62.workers.dev";
+const $ = id => document.getElementById(id);
+let selectedFile = null;
+let generatedArtwork = null;
+let referencePreviewURL = null;
+
+function status(message, error=false){
+  $("studioStatus").textContent = message;
+  $("studioStatus").style.color = error ? "#ff7777" : "#d5ad65";
+}
+function setBusy(button,busy,originalText){
+  button.disabled = busy;
+  button.textContent = busy ? "PLEASE WAIT..." : originalText;
+}
+function dimensionsForRatio(ratio){
+  const map = {
+    "1:1":[1024,1024],
+    "2:3":[768,1152],
+    "3:4":[768,1024],
+    "4:5":[819,1024],
+    "3:2":[1152,768],
+    "16:9":[1152,648]
+  };
+  return map[ratio] || [1024,1024];
+}
+function fileToJpeg(file,maxSide=1024,maxBytes=4.5*1024*1024){
+  return new Promise(async (resolve,reject)=>{
+    try{
+      const bitmap = await createImageBitmap(file);
+      let scale = Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
+      const canvas = document.createElement("canvas");
+      const ctx = canvas.getContext("2d");
+      let quality = 0.88;
+      let blob = null;
+      for(let attempt=0;attempt<7;attempt++){
+        canvas.width = Math.max(1,Math.round(bitmap.width*scale));
+        canvas.height = Math.max(1,Math.round(bitmap.height*scale));
+        ctx.fillStyle="#ffffff";
+        ctx.fillRect(0,0,canvas.width,canvas.height);
+        ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+        blob = await new Promise(r=>canvas.toBlob(r,"image/jpeg",quality));
+        if(blob && blob.size<=maxBytes) break;
+        if(quality>0.55) quality-=0.1;
+        else scale*=0.8;
+      }
+      bitmap.close();
+      if(!blob || blob.size>maxBytes) return reject(new Error("Could not compress the image. Please choose a smaller image."));
+      resolve(new File([blob],"shorofu-reference.jpg",{type:"image/jpeg"}));
+    }catch(e){reject(new Error("Could not read this image. Try another JPG or PNG."));}
+  });
+}
+async function postForm(path,formData){
+  const response = await fetch(API+path,{method:"POST",body:formData});
+  let data;
+  try{data=await response.json();}catch(e){throw new Error("The server returned an unreadable response.");}
+  if(!response.ok || !data.success) throw new Error(data.error || "Request failed. Please try again.");
+  return data;
+}
+
+$("referenceImage").addEventListener("change",function(){
+  const file=this.files && this.files[0];
+  if(!file) return;
+  if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+    status("Please select a JPG, PNG or WEBP image.",true);this.value="";return;
+  }
+  if(file.size>15*1024*1024){
+    status("Image must be smaller than 15 MB.",true);this.value="";return;
+  }
+  selectedFile=file;
+  if(referencePreviewURL) URL.revokeObjectURL(referencePreviewURL);
+  referencePreviewURL=URL.createObjectURL(file);
+  $("imagePreview").src=referencePreviewURL;
+  $("imagePreview").style.display="block";
+  $("imageInfo").textContent=file.name+" · "+(file.size/1024/1024).toFixed(2)+" MB";
+  $("analysisResult").value="";
+  status("Reference image uploaded. You can analyze it with AI.");
+});
+
+$("analyzeBtn").addEventListener("click",async function(){
+  const button=this;
+  if(!selectedFile){status("Please upload a reference image first.",true);return;}
+  setBusy(button,true,"ANALYZE IMAGE WITH AI");
+  try{
+    status("Preparing image for AI analysis...");
+    const image=await fileToJpeg(selectedFile,900);
+    const form=new FormData();
+    form.append("input_image_0",image);
+    form.append("direction",$("creativeDirection").value.trim());
+    status("AI is studying your reference image. Please wait...");
+    const data=await postForm("/analyze",form);
+    if(!data.analysis) throw new Error("The AI analysis was empty. Please try again.");
+    $("analysisResult").value=data.analysis;
+    status("Image analysis completed successfully.");
+  }catch(error){status(error.message || "Image analysis failed.",true);}
+  finally{setBusy(button,false,"ANALYZE IMAGE WITH AI");}
+});
+
+$("buildPromptBtn").addEventListener("click",function(){
+  const analysis=$("analysisResult").value.trim();
+  const existing=$("finalPrompt").value.trim();
+  const direction=$("creativeDirection").value.trim();
+  if(!analysis && !existing && !direction){
+    status("Upload and analyze an image or enter a creative direction first.",true);return;
+  }
+  const parts=[];
+  if(analysis) parts.push(analysis);
+  if(existing) parts.push(existing);
+  if(direction) parts.push("Creative direction: "+direction);
+  parts.push("Create a polished, professional original artwork. Preserve the identity and important visual features of any supplied reference subject unless the creative direction explicitly requests a change. Pay attention to composition, lighting, texture, color harmony and fine details.");
+  $("finalPrompt").value=parts.join("\n\n").slice(0,1900);
+  status("Professional prompt built. Review it, then generate your artwork.");
+});
+
+$("generateBtn").addEventListener("click",async function(){
+  const button=this;
+  const prompt=$("finalPrompt").value.trim();
+  if(!prompt){status("Build or enter your professional prompt first.",true);return;}
+  if(prompt.length>2000){status("Prompt is too long. Please shorten it to 2,000 characters.",true);return;}
+  setBusy(button,true,"GENERATE ARTWORK");
+  $("resultSection").style.display="none";
+  try{
+    const [width,height]=dimensionsForRatio($("artRatio").value);
+    const form=new FormData();
+    form.append("prompt",prompt);
+    form.append("width",String(width));
+    form.append("height",String(height));
+    if(selectedFile){
+      status("Preparing your reference image...");
+      const image=await fileToJpeg(selectedFile,1024);
+      form.append("input_image_0",image);
+    }
+    status("SHOROFU AI is creating your artwork. This may take a little time...");
+    const data=await postForm("/generate",form);
+    if(!data.image) throw new Error("The server did not return an artwork image.");
+    generatedArtwork=data.image;
+    $("resultImage").src=generatedArtwork;
+    $("resultImage").style.display="block";
+    $("resultSection").style.display="block";
+    status("Artwork generated successfully. Your image is ready below.");
+    $("resultSection").scrollIntoView({behavior:"smooth",block:"start"});
+  }catch(error){status(error.message || "Artwork generation failed.",true);}
+  finally{setBusy(button,false,"GENERATE ARTWORK");}
+});
+
+$("downloadBtn").addEventListener("click",function(){
+  if(!generatedArtwork){status("There is no artwork to download yet.",true);return;}
+  const link=document.createElement("a");
+  link.href=generatedArtwork;
+  link.download="SHOROFU-ARTWORK-"+Date.now()+".png";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  status("Download started. Check your phone's Downloads folder.");
+});
+
+$("newProjectBtn").addEventListener("click",function(){
+  selectedFile=null;
+  generatedArtwork=null;
+  $("referenceImage").value="";
+  $("creativeDirection").value="";
+  $("analysisResult").value="";
+  $("finalPrompt").value="";
+  $("imagePreview").removeAttribute("src");
+  $("imagePreview").style.display="none";
+  $("resultImage").removeAttribute("src");
+  $("resultImage").style.display="none";
+  $("imageInfo").textContent="";
+  $("resultSection").style.display="none";
+  if(referencePreviewURL){URL.revokeObjectURL(referencePreviewURL);referencePreviewURL=null;}
+  status("New project ready. Upload a reference image or enter your creative direction.");
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+</script>
+</body>
+</html>
