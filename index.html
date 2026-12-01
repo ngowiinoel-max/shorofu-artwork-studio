@@ -1,5 +1,4 @@
-
-<!DOCTYPE html>
+!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -345,7 +344,12 @@ async function postForm(path, formData) {
     body: formData
   });
 
-  const data = await response.json();
+  let data;
+  try {
+    data = await response.json();
+  } catch {
+    throw new Error("The AI server returned an unreadable response.");
+  }
 
   if (!response.ok || !data.success) {
     throw new Error(data.error || "Request failed.");
@@ -584,4 +588,5 @@ $("newProjectBtn").addEventListener("click", function() {
 </script>
 
 </body>
-</html>
+  </html>
+  
